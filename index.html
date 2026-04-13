@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offboarding — Processo Ponta a Ponta</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f4f0;padding:32px 24px;min-height:100vh;}
+.container{max-width:900px;margin:0 auto;}
+
+.header{margin-bottom:28px;}
+.header-tag{display:inline-block;background:#e8f4ee;color:#1e3a2f;font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;margin-bottom:10px;}
+.header h1{font-size:26px;font-weight:600;color:#1a1a18;margin-bottom:4px;}
+.header p{font-size:14px;color:#73726c;}
+
+.stepper-nav{display:flex;align-items:center;gap:0;margin-bottom:28px;overflow-x:auto;padding-bottom:8px;}
+.step-pill{display:flex;align-items:center;gap:0;cursor:pointer;flex-shrink:0;}
+.step-dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;border:1.5px solid #d3d1c7;color:#73726c;background:#fff;transition:all .2s;flex-shrink:0;}
+.step-dot.active{background:#1e3a2f;color:#fff;border-color:#1e3a2f;}
+.step-dot.done{background:#e8f4ee;color:#1e3a2f;border-color:#1e3a2f;}
+.step-label{font-size:12px;color:#9c9a92;margin:0 8px;white-space:nowrap;transition:color .2s;}
+.step-label.active{color:#1e3a2f;font-weight:600;}
+.step-line{width:24px;height:1px;background:#d3d1c7;flex-shrink:0;}
+
+.panel{display:none;}
+.panel.active{display:flex;gap:24px;flex-wrap:wrap;}
+
+.left{flex:1;min-width:240px;}
+.right{flex:1.5;min-width:300px;}
+
+.step-header{margin-bottom:18px;}
+.step-num{font-size:11px;font-weight:600;color:#1e3a2f;letter-spacing:.07em;margin-bottom:5px;}
+.step-title{font-size:20px;font-weight:600;color:#1a1a18;margin-bottom:8px;}
+.step-desc{font-size:13px;color:#73726c;line-height:1.65;}
+
+.notif-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;}
+.ntag{font-size:11px;font-weight:600;padding:3px 10px;border-radius:8px;}
+.ntag-g{background:#e8f4ee;color:#1e3a2f;}
+.ntag-b{background:#E6F1FB;color:#0C447C;}
+
+.checklist{margin-top:18px;}
+.check-label{font-size:10px;font-weight:600;color:#9c9a92;letter-spacing:.08em;margin-bottom:10px;}
+.check-item{display:flex;align-items:flex-start;gap:9px;font-size:13px;color:#1a1a18;padding:5px 0;}
+.check-box{width:15px;height:15px;border-radius:3px;flex-shrink:0;margin-top:1px;}
+.check-box.done{background:#1e3a2f;}
+.check-box.open{border:1.5px solid #b4b2a9;}
+.check-box.warn{background:#FCEBEB;border:1.5px solid #E24B4A;}
+
+.rule-box{background:#f5f4f0;border-left:3px solid #1e3a2f;padding:10px 14px;font-size:13px;color:#73726c;line-height:1.65;margin-top:14px;}
+.rule-box strong{color:#1a1a18;}
+
+.nav-btns{display:flex;gap:10px;margin-top:24px;}
+.btn{font-size:13px;padding:8px 18px;border-radius:8px;cursor:pointer;border:1px solid #d3d1c7;background:#fff;color:#1a1a18;font-weight:500;transition:all .15s;}
+.btn:hover{border-color:#1e3a2f;color:#1e3a2f;}
+.btn-primary{background:#1e3a2f;color:#fff;border-color:#1e3a2f;}
+.btn-primary:hover{opacity:.9;color:#fff;}
+
+.mockup-wrap{background:#e8e7e1;border-radius:14px;padding:14px;min-height:380px;}
+.mockup-label{font-size:10px;font-weight:600;color:#73726c;letter-spacing:.08em;margin-bottom:12px;}
+
+/* HUB */
+.hub{display:flex;border-radius:10px;overflow:hidden;border:0.5px solid #d3d1c7;background:#fff;min-height:340px;}
+.sb{background:#1e3a2f;width:130px;flex-shrink:0;padding:12px 0;}
+.sb-item{font-size:11px;color:#c5ddd1;padding:6px 14px;display:flex;align-items:center;gap:6px;}
+.sb-item.active{background:rgba(255,255,255,.14);color:#fff;}
+.sb-dot{width:5px;height:5px;border-radius:50%;background:#4caf82;flex-shrink:0;}
+.sb-sec{font-size:9px;color:#7aab90;padding:12px 14px 4px;letter-spacing:.07em;}
+.main-area{flex:1;display:flex;flex-direction:column;}
+.topbar{padding:10px 16px;border-bottom:0.5px solid #e0dfd8;display:flex;align-items:center;justify-content:space-between;}
+.topbar-t{font-size:13px;font-weight:600;color:#1a1a18;}
+.topbar-s{font-size:11px;color:#73726c;}
+.topbar-s.urg{color:#A32D2D;font-weight:600;}
+.btn-sm-g{background:#1e3a2f;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:11px;cursor:pointer;}
+.tabs-bar{display:flex;border-bottom:0.5px solid #e0dfd8;padding:0 16px;}
+.m-tab{font-size:11px;padding:7px 10px;color:#73726c;border-bottom:2px solid transparent;margin-bottom:-0.5px;position:relative;}
+.m-tab.active{color:#1a1a18;border-bottom-color:#1e3a2f;font-weight:600;}
+.m-tab .pdot{position:absolute;top:4px;right:2px;width:5px;height:5px;border-radius:50%;background:#E24B4A;}
+.body-area{padding:12px 16px;flex:1;}
+
+/* KANBAN */
+.kanban{display:flex;gap:7px;}
+.kcol{background:#f5f4f0;border-radius:7px;padding:8px;flex:1;}
+.kh{font-size:10px;font-weight:600;color:#73726c;margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;}
+.kdot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-right:4px;}
+.kc{font-size:9px;color:#9c9a92;background:#fff;border:0.5px solid #e0dfd8;border-radius:6px;padding:1px 5px;}
+.kcard{background:#fff;border:0.5px solid #e0dfd8;border-radius:7px;padding:8px 9px;margin-bottom:6px;}
+.kcard.urgent{border-color:#E24B4A;border-width:1px;}
+.kcard.sel{border-color:#1e3a2f;border-width:1.5px;}
+.kcard-name{font-size:11px;font-weight:600;color:#1a1a18;margin-bottom:2px;}
+.kcard-date{font-size:10px;color:#9c9a92;}
+.kcard-date.urg{color:#A32D2D;font-weight:500;}
+.kbadge{display:inline-block;font-size:9px;padding:2px 6px;border-radius:6px;margin-top:3px;}
+.kbw{background:#FAEEDA;color:#633806;}
+.kbr{background:#FCEBEB;color:#791F1F;}
+.kbb{background:#E6F1FB;color:#0C447C;}
+.kbg{background:#EAF3DE;color:#27500A;}
+.blocked{font-size:9px;color:#A32D2D;background:#FCEBEB;border-radius:5px;padding:2px 5px;margin-top:3px;display:inline-flex;align-items:center;gap:3px;}
+
+/* DRAWER */
+.drawer{width:200px;flex-shrink:0;border-left:0.5px solid #e0dfd8;display:flex;flex-direction:column;}
+.dr-hdr{padding:10px 12px;border-bottom:0.5px solid #e0dfd8;}
+.dr-av{width:30px;height:30px;border-radius:50%;background:#E6F1FB;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#0C447C;flex-shrink:0;}
+.dr-av-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.dr-name{font-size:12px;font-weight:600;color:#1a1a18;}
+.dr-role{font-size:10px;color:#73726c;}
+.urgency-bar{background:#FCEBEB;border-radius:5px;padding:5px 8px;font-size:10px;color:#791F1F;font-weight:600;}
+.dr-tabs{display:flex;border-bottom:0.5px solid #e0dfd8;padding:0 10px;}
+.dr-tab{font-size:10px;padding:5px 7px;color:#73726c;border-bottom:2px solid transparent;margin-bottom:-0.5px;position:relative;}
+.dr-tab.active{color:#1a1a18;border-bottom-color:#1e3a2f;font-weight:600;}
+.dr-tab .dp{position:absolute;top:5px;right:2px;width:4px;height:4px;border-radius:50%;background:#E24B4A;}
+.dr-body{padding:10px 12px;flex:1;overflow-y:auto;}
+.dr-stat-row{display:flex;gap:5px;margin-bottom:8px;}
+.dr-stat{flex:1;background:#f5f4f0;border-radius:6px;padding:6px 8px;}
+.dr-sl{font-size:9px;color:#9c9a92;margin-bottom:2px;}
+.dr-sv{font-size:11px;font-weight:600;color:#1a1a18;}
+.dr-sv.urg{color:#A32D2D;}
+.prog-card{background:#f5f4f0;border-radius:6px;padding:8px;margin-bottom:8px;}
+.prog-row{display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px;}
+.prog-bar-bg{height:3px;background:#d3d1c7;border-radius:2px;margin-bottom:5px;}
+.prog-bar{height:3px;background:#1e3a2f;border-radius:2px;width:71%;}
+.prog-item{display:flex;justify-content:space-between;font-size:9px;padding:2px 0;}
+.clr-ok{color:#3B6D11;} .clr-wn{color:#854F0B;} .clr-rd{color:#A32D2D;}
+.sec-lbl{font-size:9px;font-weight:600;color:#9c9a92;letter-spacing:.07em;margin-bottom:5px;margin-top:8px;}
+.ci{display:flex;align-items:center;gap:6px;font-size:10px;padding:3px 0;color:#1a1a18;}
+.cd{width:12px;height:12px;border-radius:3px;background:#1e3a2f;flex-shrink:0;}
+.co{width:12px;height:12px;border-radius:3px;border:1.5px solid #b4b2a9;flex-shrink:0;}
+.divl{border:none;border-top:0.5px solid #e0dfd8;margin:8px 0;}
+.doc-item{padding:6px 0;border-bottom:0.5px solid #e0dfd8;}
+.doc-item:last-child{border:none;}
+.doc-n{font-size:10px;color:#1a1a18;margin-bottom:4px;}
+.doc-btns{display:flex;gap:4px;}
+.bgh{font-size:9px;padding:2px 8px;border-radius:5px;border:0.5px solid #b4b2a9;background:transparent;color:#73726c;cursor:pointer;}
+.bag{font-size:9px;padding:2px 8px;border-radius:5px;background:#1e3a2f;color:#fff;border:none;cursor:pointer;}
+
+/* MODAL */
+.modal-bg{background:rgba(0,0,0,.35);flex:1;display:flex;align-items:center;justify-content:center;min-height:300px;}
+.modal{background:#fff;border-radius:10px;border:0.5px solid #b4b2a9;padding:16px 18px;width:200px;}
+.modal-t{font-size:13px;font-weight:600;color:#1a1a18;margin-bottom:3px;}
+.modal-s{font-size:11px;color:#73726c;margin-bottom:12px;}
+.mf{margin-bottom:9px;}
+.mf label{font-size:10px;color:#73726c;display:block;margin-bottom:3px;}
+.mf select{width:100%;font-size:11px;padding:5px 7px;border:0.5px solid #b4b2a9;border-radius:6px;background:#fff;color:#1a1a18;}
+.mbtns{display:flex;gap:7px;margin-top:12px;}
+.mbtns .bgh{flex:1;text-align:center;padding:6px;}
+.mbtns .bag{flex:1;text-align:center;padding:6px;font-size:11px;}
+
+/* FINANCEIRO */
+.fin-view{padding:14px 16px;}
+.fin-sec{font-size:10px;font-weight:600;color:#9c9a92;letter-spacing:.07em;margin-bottom:10px;}
+.fin-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:0.5px solid #e0dfd8;font-size:12px;}
+.fin-row:last-child{border:none;}
+.fin-label{color:#73726c;}
+.fin-val{font-weight:600;color:#1a1a18;}
+.fin-val.ok{color:#3B6D11;} .fin-val.rd{color:#A32D2D;} .fin-val.wn{color:#854F0B;}
+
+/* ENCERRAMENTO */
+.enc-view{padding:14px 16px;}
+.enc-card{background:#f5f4f0;border-radius:8px;padding:10px 12px;margin-bottom:8px;}
+.enc-title{font-size:12px;font-weight:600;color:#1a1a18;margin-bottom:4px;}
+.enc-body{font-size:11px;color:#73726c;}
+.badge-green{display:inline-block;font-size:11px;font-weight:600;padding:3px 10px;border-radius:8px;background:#EAF3DE;color:#27500A;margin-top:6px;}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-tag">AV2 — Com melhorias UX/UI</div>
+    <h1>Processo ponta a ponta — Offboarding</h1>
+    <p>Clique nas etapas para navegar pelo processo e ver a tela do Hub correspondente</p>
+  </div>
+
+  <div class="stepper-nav" id="nav"></div>
+  <div id="panels"></div>
+</div>
+
+<script>
+const steps = [
+  {
+    num:'Pre-chamado',
+    title:'Verificacao obrigatoria',
+    desc:'Antes de abrir qualquer chamado, o lider confirma dois pontos obrigatorios. Se qualquer um for nao, o processo volta para o plano de reversao.',
+    checks:[
+      {warn:true,text:'Colaborador recebeu feedback formal?'},
+      {warn:true,text:'Plano de reversao (2-4 sem.) foi cumprido?'},
+    ],
+    rule:'<strong>Se nao:</strong> iniciar plano de reversao antes de continuar. Sem excecoes.',
+    screen:'checagem'
+  },
+  {
+    num:'Etapa 1',
+    title:'Chamado formal no Hub',
+    desc:'Lider abre o chamado no Hub — nunca por e-mail. No momento da abertura, o Hub notifica automaticamente G&C, Financeiro e Juridico.',
+    checks:[
+      {done:true,text:'Chamado aberto pelo lider no Hub'},
+      {done:true,text:'G&C notificado automaticamente'},
+      {done:true,text:'Financeiro notificado automaticamente'},
+      {done:true,text:'Juridico notificado automaticamente'},
+      {text:'Kanban de offboarding iniciado'},
+    ],
+    notifs:['G&C','Financeiro','Juridico'],
+    rule:'<strong>Regra central:</strong> nenhum card avanca de coluna enquanto o checklist nao estiver 100% concluido.',
+    screen:'kanban'
+  },
+  {
+    num:'Etapa 2',
+    title:'Comunicacao e alinhamento',
+    desc:'Data do ultimo dia definida com no minimo 1 semana de antecedencia. A pessoa nao pode ficar ativa no escritorio ou em sistemas apos a comunicacao.',
+    checks:[
+      {done:true,text:'Data do ultimo dia definida'},
+      {done:true,text:'Lideranca alinhada internamente'},
+      {text:'Motivo registrado no Hub'},
+      {text:'Pessoa nao fica ativa no escritorio'},
+    ],
+    rule:'<strong>Alerta de urgencia:</strong> borda vermelha no card quando faltam 2 dias ou menos para o ultimo dia.',
+    screen:'urgencia'
+  },
+  {
+    num:'Etapa 3',
+    title:'Inventario e equipamentos',
+    desc:'Todos os equipamentos levantados e registrados no Hub — o que sera devolvido e o que fica com a pessoa. Integrado ao modulo de Inventario.',
+    checks:[
+      {done:true,text:'Equipamentos levantados'},
+      {warn:true,text:'Notebook devolvido'},
+      {warn:true,text:'Cracha devolvido'},
+      {done:true,text:'Itens que ficam: registrados'},
+    ],
+    rule:'<strong>Ponto vermelho</strong> nas abas de Inventario e Juridico enquanto houver itens pendentes.',
+    screen:'pasta'
+  },
+  {
+    num:'Etapa 4',
+    title:'Juridico — distrato',
+    desc:'Distrato solicitado e enviado para assinatura via Hub. Ao clicar em "Enviar para assinar", um modal de confirmacao pede o destinatario e o canal antes de disparar.',
+    checks:[
+      {done:true,text:'Distrato gerado pelo juridico'},
+      {text:'Destinatario confirmado no modal'},
+      {text:'Canal de envio confirmado'},
+      {text:'Distrato assinado'},
+    ],
+    screen:'modal'
+  },
+  {
+    num:'Etapa 5',
+    title:'Financeiro — pagamentos',
+    desc:'Acertos financeiros validados e encerrados dentro do modulo. Financeiro acessa a aba especifica para acompanhar a fila.',
+    checks:[
+      {done:true,text:'Provisoes removidas'},
+      {text:'Aviso previo calculado'},
+      {text:'Comissoes pendentes liquidadas'},
+      {text:'Fila de pagamentos finalizada'},
+    ],
+    screen:'financeiro'
+  },
+  {
+    num:'Etapa 6',
+    title:'Encerramento',
+    desc:'Acessos e sistemas revogados. Registro final salvo no Hub e log de auditoria gerado automaticamente com tudo que aconteceu.',
+    checks:[
+      {done:true,text:'Acessos e sistemas revogados'},
+      {done:true,text:'Registro final salvo no Hub'},
+      {done:true,text:'Log de auditoria gerado automaticamente'},
+    ],
+    rule:'<strong>Offboarding concluido.</strong> Todos os passos registrados e rastreados.',
+    screen:'encerramento'
+  },
+];
+
+function renderScreen(s) {
+  if(s==='checagem') return `
+    <div class="hub">
+      <div class="sb">
+        <div class="sb-sec">OPERACOES</div>
+        <div class="sb-item active"><div class="sb-dot"></div>Offboarding</div>
+        <div class="sb-item">Inventario</div>
+        <div class="sb-item">Compras</div>
+      </div>
+      <div class="main-area">
+        <div class="topbar"><div><div class="topbar-t">Novo desligamento</div><div class="topbar-s">Verificacao pre-chamado</div></div></div>
+        <div style="padding:14px 16px;">
+          <div style="background:#FAEEDA;border-radius:6px;padding:9px 12px;margin-bottom:14px;font-size:12px;color:#633806;font-weight:600;">Confirme antes de abrir o chamado</div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div style="background:#f5f4f0;border-radius:7px;padding:10px 12px;">
+              <div style="font-size:12px;font-weight:600;color:#1a1a18;margin-bottom:7px;">O colaborador recebeu feedback formal?</div>
+              <div style="display:flex;gap:8px;">
+                <div style="flex:1;background:#EAF3DE;border-radius:5px;padding:6px;text-align:center;font-size:11px;font-weight:600;color:#27500A;">Sim</div>
+                <div style="flex:1;background:#fff;border:0.5px solid #d3d1c7;border-radius:5px;padding:6px;text-align:center;font-size:11px;color:#73726c;">Nao</div>
+              </div>
+            </div>
+            <div style="background:#f5f4f0;border-radius:7px;padding:10px 12px;">
+              <div style="font-size:12px;font-weight:600;color:#1a1a18;margin-bottom:7px;">O plano de reversao foi cumprido?</div>
+              <div style="display:flex;gap:8px;">
+                <div style="flex:1;background:#fff;border:0.5px solid #d3d1c7;border-radius:5px;padding:6px;text-align:center;font-size:11px;color:#73726c;">Sim</div>
+                <div style="flex:1;background:#fff;border:0.5px solid #d3d1c7;border-radius:5px;padding:6px;text-align:center;font-size:11px;color:#73726c;">Nao</div>
+              </div>
+            </div>
+          </div>
+          <button class="btn-sm-g" style="width:100%;padding:8px;font-size:12px;margin-top:14px;border-radius:7px;">Abrir chamado formal</button>
+        </div>
+      </div>
+    </div>`;
+
+  if(s==='kanban') return `
+    <div class="hub">
+      <div class="sb">
+        <div class="sb-sec">OPERACOES</div>
+        <div class="sb-item active"><div class="sb-dot"></div>Offboarding</div>
+        <div class="sb-item">Inventario</div>
+      </div>
+      <div class="main-area">
+        <div class="topbar"><div><div class="topbar-t">Offboarding</div><div class="topbar-s">3 ativos · 1 urgente</div></div><button class="btn-sm-g">+ Novo</button></div>
+        <div class="tabs-bar"><div class="m-tab active">Kanban</div><div class="m-tab">Lista</div><div class="m-tab">Auditoria</div></div>
+        <div class="body-area">
+          <div class="kanban">
+            <div class="kcol">
+              <div class="kh"><span style="display:flex;align-items:center"><div class="kdot" style="background:#888780"></div>Decisao</span><span class="kc">1</span></div>
+              <div class="kcard"><div class="kcard-name">Lucas Ferreira</div><div class="kcard-date">05/04</div><div class="kbadge kbw">Checklist aberto</div><div class="blocked">Nao pode avancar</div></div>
+            </div>
+            <div class="kcol">
+              <div class="kh"><span style="display:flex;align-items:center"><div class="kdot" style="background:#378ADD"></div>Comunic.</span><span class="kc">1</span></div>
+              <div class="kcard"><div class="kcard-name">Marina Costa</div><div class="kcard-date">15/04</div><div class="kbadge kbb">Andamento</div></div>
+            </div>
+            <div class="kcol">
+              <div class="kh"><span style="display:flex;align-items:center"><div class="kdot" style="background:#EF9F27"></div>Inventario</span><span class="kc">1</span></div>
+              <div class="kcard urgent sel"><div class="kcard-name">Joao Almeida</div><div class="kcard-date urg">Hoje!</div><div class="kbadge kbr">2 pendentes</div></div>
+            </div>
+            <div class="kcol"><div class="kh"><span style="display:flex;align-items:center"><div class="kdot" style="background:#639922"></div>Concluido</span><span class="kc">2</span></div>
+              <div class="kcard"><div class="kcard-name">Ana Paula</div><div class="kcard-date">01/04</div><div class="kbadge kbg">Concluido</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  if(s==='urgencia') return `
+    <div class="hub">
+      <div class="sb">
+        <div class="sb-item active"><div class="sb-dot"></div>Offboarding</div>
+      </div>
+      <div class="main-area">
+        <div class="topbar"><div><div class="topbar-t">Offboarding</div><div class="topbar-s urg">1 urgente hoje</div></div></div>
+        <div class="body-area">
+          <div class="kanban">
+            <div class="kcol">
+              <div class="kh"><span style="display:flex;align-items:center"><div class="kdot" style="background:#378ADD"></div>Comunicacao</span></div>
+              <div class="kcard urgent"><div class="kcard-name">Joao Almeida</div><div class="kcard-date urg">Ultimo dia: HOJE</div><div class="kbadge kbr">Urgente</div></div>
+              <div class="kcard" style="border-color:#EF9F27;"><div class="kcard-name">Marina Costa</div><div class="kcard-date urg">Ultimo dia: amanha</div><div class="kbadge kbw">Atencao</div></div>
+            </div>
+            <div class="kcol">
+              <div class="kh"><span style="display:flex;align-items:center"><div class="kdot" style="background:#888780"></div>Juridico</span></div>
+              <div class="kcard"><div class="kcard-name">Lucas Ferreira</div><div class="kcard-date">Ultimo dia: 20/04</div><div class="kbadge kbb">Normal</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  if(s==='pasta') return `
+    <div class="hub">
+      <div class="sb">
+        <div class="sb-item active"><div class="sb-dot"></div>Offboarding</div>
+      </div>
+      <div class="main-area">
+        <div class="tabs-bar"><div class="m-tab active">Kanban</div><div class="m-tab">Lista</div></div>
+        <div class="body-area" style="display:flex;gap:8px;padding:10px;">
+          <div style="flex:1;">
+            <div class="kcol" style="width:100%;">
+              <div class="kh"><span style="display:flex;align-items:center"><div class="kdot" style="background:#EF9F27"></div>Inventario</span></div>
+              <div class="kcard urgent sel"><div class="kcard-name">Joao Almeida</div><div class="kcard-date urg">Ultimo dia: hoje!</div><div class="kbadge kbr">2 pendentes</div></div>
+            </div>
+          </div>
+          <div class="drawer">
+            <div class="dr-hdr">
+              <div class="dr-av-row"><div class="dr-av">JA</div><div><div class="dr-name">Joao Almeida</div><div class="dr-role">Analista de Operacoes</div></div></div>
+              <div class="urgency-bar">Ultimo dia hoje — 2 pendencias</div>
+            </div>
+            <div class="dr-tabs">
+              <div class="dr-tab active">Resumo</div>
+              <div class="dr-tab">Docs</div>
+              <div class="dr-tab">Inv<div class="dp"></div></div>
+              <div class="dr-tab">Jur<div class="dp"></div></div>
+            </div>
+            <div class="dr-body">
+              <div class="dr-stat-row">
+                <div class="dr-stat"><div class="dr-sl">Ultimo dia</div><div class="dr-sv urg">11/04</div></div>
+                <div class="dr-stat"><div class="dr-sl">Etapa</div><div class="dr-sv">Inventario</div></div>
+              </div>
+              <div class="prog-card">
+                <div class="prog-row"><span style="font-size:10px;font-weight:600;color:#1a1a18">Progresso</span><span style="font-size:10px;color:#73726c">5 de 7</span></div>
+                <div class="prog-bar-bg"><div class="prog-bar"></div></div>
+                <div class="prog-item"><span style="color:#73726c">Checklist</span><span class="clr-ok">5/5 ok</span></div>
+                <div class="prog-item"><span style="color:#73726c">Inventario</span><span class="clr-rd">2 pend.</span></div>
+                <div class="prog-item"><span style="color:#73726c">Juridico</span><span class="clr-wn">Aguard.</span></div>
+                <div class="prog-item"><span style="color:#73726c">Financeiro</span><span class="clr-ok">Notif.</span></div>
+              </div>
+              <div class="sec-lbl">CHECKLIST</div>
+              <div class="ci"><div class="cd"></div>Feedback registrado</div>
+              <div class="ci"><div class="cd"></div>Chamado aberto</div>
+              <div class="ci"><div class="cd"></div>Data definida</div>
+              <div class="ci"><div class="co"></div><span style="color:#A32D2D">Notebook devolvido</span></div>
+              <div class="ci"><div class="co"></div><span style="color:#A32D2D">Cracha devolvido</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  if(s==='modal') return `
+    <div class="hub">
+      <div class="sb">
+        <div class="sb-item active"><div class="sb-dot"></div>Offboarding</div>
+      </div>
+      <div class="main-area">
+        <div class="dr-hdr" style="padding:10px 16px;">
+          <div class="dr-av-row"><div class="dr-av">JA</div><div><div class="dr-name">Joao Almeida</div><div class="dr-role">Etapa: Juridico</div></div></div>
+        </div>
+        <div class="dr-tabs" style="padding:0 16px;"><div class="dr-tab">Resumo</div><div class="dr-tab active">Docs</div><div class="dr-tab">Juridico</div></div>
+        <div class="modal-bg">
+          <div class="modal">
+            <div class="modal-t">Enviar para assinar</div>
+            <div class="modal-s">Confirme antes de disparar</div>
+            <div class="mf"><label>Documento</label><select><option>Distrato — Joao Almeida</option></select></div>
+            <div class="mf"><label>Enviar para</label><select><option>Colaborador</option><option>Juridico</option><option>Ambos</option></select></div>
+            <div class="mf"><label>Canal</label><select><option>E-mail</option><option>WhatsApp</option><option>Link direto</option></select></div>
+            <div class="mbtns"><button class="bgh">Cancelar</button><button class="bag">Confirmar envio</button></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  if(s==='financeiro') return `
+    <div class="hub">
+      <div class="sb">
+        <div class="sb-item active"><div class="sb-dot"></div>Offboarding</div>
+      </div>
+      <div class="main-area">
+        <div class="dr-hdr" style="padding:10px 16px;">
+          <div class="dr-av-row"><div class="dr-av">JA</div><div><div class="dr-name">Joao Almeida</div><div class="dr-role">Etapa: Financeiro</div></div></div>
+        </div>
+        <div class="dr-tabs" style="padding:0 16px;"><div class="dr-tab">Resumo</div><div class="dr-tab">Docs</div><div class="dr-tab active">Financeiro</div><div class="dr-tab">Auditoria</div></div>
+        <div class="fin-view">
+          <div class="fin-sec">ACERTOS FINANCEIROS</div>
+          <div class="fin-row"><span class="fin-label">Provisoes</span><span class="fin-val ok">Removidas</span></div>
+          <div class="fin-row"><span class="fin-label">Aviso previo</span><span class="fin-val wn">Calculando...</span></div>
+          <div class="fin-row"><span class="fin-label">Comissoes</span><span class="fin-val rd">R$ 2.400 pendente</span></div>
+          <div class="fin-row"><span class="fin-label">13o proporcional</span><span class="fin-val rd">A validar</span></div>
+          <div style="margin-top:14px;background:#f5f4f0;border-radius:7px;padding:10px 12px;">
+            <div style="font-size:10px;font-weight:600;color:#9c9a92;letter-spacing:.07em;margin-bottom:7px;">NOTIFICACOES</div>
+            <div class="fin-row" style="border:none;padding:2px 0;"><span class="fin-label">Financeiro notificado</span><span style="font-size:10px;color:#9c9a92">08/04</span></div>
+            <div class="fin-row" style="border:none;padding:2px 0;"><span class="fin-label">Juridico notificado</span><span style="font-size:10px;color:#9c9a92">08/04</span></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  if(s==='encerramento') return `
+    <div class="hub">
+      <div class="sb">
+        <div class="sb-item active"><div class="sb-dot"></div>Offboarding</div>
+      </div>
+      <div class="main-area">
+        <div class="topbar"><div><div class="topbar-t">Offboarding</div><div class="topbar-s">3 ativos · abril 2026</div></div></div>
+        <div class="enc-view">
+          <div style="margin-bottom:12px;">
+            <div class="kcard" style="border-color:#639922;border-width:1.5px;">
+              <div class="kcard-name">Joao Almeida</div>
+              <div class="kcard-date">Encerrado 11/04/2026</div>
+              <div class="kbadge kbg">Concluido</div>
+            </div>
+          </div>
+          <div class="enc-card">
+            <div class="enc-title">Acoes finais concluidas</div>
+            <div style="display:flex;flex-direction:column;gap:4px;margin-top:6px;">
+              <div class="ci"><div class="cd"></div><span style="font-size:12px;">Acessos revogados</span></div>
+              <div class="ci"><div class="cd"></div><span style="font-size:12px;">Sistemas desvinculados</span></div>
+              <div class="ci"><div class="cd"></div><span style="font-size:12px;">Documentos arquivados</span></div>
+            </div>
+          </div>
+          <div class="enc-card">
+            <div class="enc-title">Registro e auditoria</div>
+            <div class="enc-body">Todas as etapas registradas automaticamente.</div>
+            <div class="badge-green">Log de auditoria gerado</div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  return '';
+}
+
+let cur = 0;
+
+function render() {
+  const nav = document.getElementById('nav');
+  nav.innerHTML = steps.map((s,i) => {
+    const st = i<cur?'done':i===cur?'active':'';
+    const lbl = i===cur?'active':'';
+    return `
+      <div class="step-pill" onclick="go(${i})">
+        <div class="step-dot ${st}">${i<cur?'&#10003;':i+1}</div>
+        <span class="step-label ${lbl}">${s.num}</span>
+      </div>
+      ${i<steps.length-1?'<div class="step-line"></div>':''}`;
+  }).join('');
+
+  const s = steps[cur];
+  const checks = (s.checks||[]).map(c=>`
+    <div class="check-item">
+      <div class="check-box ${c.done?'done':c.warn?'warn':'open'}"></div>
+      <span style="${c.warn&&!c.done?'color:#A32D2D':''}">${c.text}</span>
+    </div>`).join('');
+  const notifs = s.notifs?`<div class="notif-row">${s.notifs.map(n=>`<span class="ntag ${n==='G&C'?'ntag-g':'ntag-b'}">${n}</span>`).join('')}</div>`:'';
+  const rule = s.rule?`<div class="rule-box">${s.rule}</div>`:'';
+
+  document.getElementById('panels').innerHTML = `
+    <div class="panel active">
+      <div class="left">
+        <div class="step-header">
+          <div class="step-num">${s.num.toUpperCase()}</div>
+          <div class="step-title">${s.title}</div>
+          <div class="step-desc">${s.desc}</div>
+        </div>
+        ${notifs}
+        <div class="checklist">
+          <div class="check-label">CHECKLIST DA ETAPA</div>
+          ${checks}
+        </div>
+        ${rule}
+        <div class="nav-btns">
+          ${cur>0?`<button class="btn" onclick="go(${cur-1})">← Anterior</button>`:''}
+          ${cur<steps.length-1?`<button class="btn btn-primary" onclick="go(${cur+1})">Proximo →</button>`:''}
+        </div>
+      </div>
+      <div class="right">
+        <div class="mockup-wrap">
+          <div class="mockup-label">TELA DO HUB — ${s.num.toUpperCase()}</div>
+          ${renderScreen(s.screen)}
+        </div>
+      </div>
+    </div>`;
+}
+
+function go(i){cur=i;render();}
+render();
+</script>
+</body>
+</html>
